@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn C++ | Interactive Course</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --sidebar: rgba(15, 23, 42, 0.95);
+      --text: #f8fafc;
+      --accent: #38bdf8;
+      --code-bg: #1e1e1e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Space Grotesk', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .aurora-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      overflow: hidden;
+      background: #0b0f19;
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.6;
+      animation: float 20s infinite ease-in-out alternate;
+    }
+    .aurora-blob:nth-child(1) {
+      background: #38bdf8;
+      width: 60vw;
+      height: 60vw;
+      top: -20vh;
+      left: -20vw;
+      animation-delay: 0s;
+    }
+    .aurora-blob:nth-child(2) {
+      background: #818cf8;
+      width: 50vw;
+      height: 50vw;
+      bottom: -20vh;
+      right: -10vw;
+      animation-delay: -5s;
+    }
+    .aurora-blob:nth-child(3) {
+      background: #0ea5e9;
+      width: 40vw;
+      height: 40vw;
+      top: 40vh;
+      left: 30vw;
+      animation-delay: -10s;
+    }
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(10%, 15%) scale(1.1); }
+      100% { transform: translate(-10%, -5%) scale(0.9); }
+    }
+    
+    .toggle-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+      backdrop-filter: blur(10px);
+    }
+    .toggle-btn:hover { background: var(--accent); color: var(--bg); }
+    
+    .sidebar {
+      width: 320px;
+      background-color: var(--sidebar);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 5;
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      padding-top: 80px;
+    }
+    .sidebar.closed {
+      transform: translateX(-100%);
+      position: absolute;
+    }
+    
+    .sidebar-header {
+      padding: 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: var(--sidebar);
+      backdrop-filter: blur(20px);
+      z-index: 2;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-container img {
+      width: 40px;
+      height: 40px;
+    }
+    .sidebar-header h2 {
+      color: var(--accent);
+      font-size: 22px;
+    }
+    .lang-btn {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      transition: 0.2s;
+      width: 100%;
+    }
+    .lang-btn:hover { background: #0ea5e9; transform: scale(1.02); }
+    .lesson-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 15px 20px;
+      text-align: left;
+      font-size: 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #2d3748;
+      transition: background 0.2s, color 0.2s;
+    }
+    .lesson-btn:hover, .lesson-btn.active {
+      background-color: rgba(45, 55, 72, 0.8);
+      color: var(--accent);
+      border-left: 4px solid var(--accent);
+    }
+    
+    .main-content {
+      flex: 1;
+      padding: 80px 40px 40px 40px;
+      overflow-y: auto;
+      z-index: 1;
+    }
+    .lesson-content {
+      display: none;
+      animation: fadeIn 0.4s ease;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 30px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .lesson-content.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1 {
+      color: var(--accent);
+      margin-bottom: 20px;
+      font-size: 32px;
+    }
+    h3 {
+      color: #94a3b8;
+      font-size: 18px;
+      margin-top: 25px;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+    p {
+      line-height: 1.8;
+      margin-bottom: 20px;
+      color: #cbd5e1;
+      font-size: 18px;
+    }
+    
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #2d2d2d;
+      padding: 10px 15px;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      margin-top: 15px;
+    }
+    .code-header span {
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .copy-btn {
+      background: #475569;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.2s;
+    }
+    .copy-btn:hover { background: var(--accent); color: var(--bg); }
+    .copy-btn.copied { background: #22c55e; color: white; }
+    pre {
+      background-color: var(--code-bg);
+      padding: 20px;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      font-family: 'Courier New', Courier, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+    code {
+      color: #a5b4fc;
+      font-size: 16px;
+    }
+    .keyword { color: #f472b6; }
+    .string { color: #a3e635; }
+    .comment { color: #64748b; font-style: italic; }
+    .kurdish-text { direction: rtl; text-align: right; }
+
+    .keyword-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .keyword-card {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .keyword-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+    .keyword-card h4 {
+      color: var(--keyword-color);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+    .keyword-card p {
+      font-size: 14px;
+      margin-bottom: 0;
+      color: #cbd5e1;
+    }
+    
+    @media (max-width: 768px) {
+      body { flex-direction: row; }
+      .sidebar { position: absolute; height: 100vh; z-index: 100; }
+      .main-content { padding: 80px 20px 20px 20px; }
+      .lesson-content { padding: 20px; }
+      .keyword-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="aurora-bg">
+    <div class="aurora-blob"></div>
+    <div class="aurora-blob"></div>
+    <div class="aurora-blob"></div>
+  </div>
+
+  <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++ Logo">
+        <h2 id="course-title">C++ Course</h2>
+      </div>
+      <button class="lang-btn" onclick="toggleLanguage()" id="lang-btn">کوردی</button>
+    </div>
+    <button class="lesson-btn active" onclick="showLesson(0)" id="btn-lesson-0">1. Introduction</button>
+    <button class="lesson-btn" onclick="showLesson(1)" id="btn-lesson-1">2. Variables & Data Types</button>
+    <button class="lesson-btn" onclick="showLesson(2)" id="btn-lesson-2">3. Operators</button>
+    <button class="lesson-btn" onclick="showLesson(3)" id="btn-lesson-3">4. Control Flow</button>
+    <button class="lesson-btn" onclick="showLesson(4)" id="btn-lesson-4">5. Loops</button>
+    <button class="lesson-btn" onclick="showLesson(5)" id="btn-lesson-5">6. Functions</button>
+    <button class="lesson-btn" onclick="showLesson(6)" id="btn-lesson-6">7. Arrays</button>
+    <button class="lesson-btn" onclick="showLesson(7)" id="btn-lesson-7">8. Pointers</button>
+    <button class="lesson-btn" onclick="showLesson(8)" id="btn-lesson-8">9. Strings</button>
+    <button class="lesson-btn" onclick="showLesson(9)" id="btn-lesson-9">10. Structs</button>
+    <button class="lesson-btn" onclick="showLesson(10)" id="btn-lesson-10">11. Classes</button>
+    <button class="lesson-btn" onclick="showLesson(11)" id="btn-lesson-11">12. File I/O</button>
+    <button class="lesson-btn" onclick="showLesson(12)" id="btn-lesson-12">13. Exceptions</button>
+    <button class="lesson-btn" onclick="showLesson(13)" id="btn-lesson-13">14. References</button>
+    <button class="lesson-btn" onclick="showLesson(14)" id="btn-lesson-14">15. Dynamic Memory</button>
+    <button class="lesson-btn" onclick="showLesson(15)" id="btn-lesson-15">16. Vectors</button>
+    <button class="lesson-btn" onclick="showLesson(16)" id="btn-lesson-16">17. Inheritance</button>
+    <button class="lesson-btn" onclick="showLesson(17)" id="btn-lesson-17">18. Polymorphism</button>
+    <button class="lesson-btn" onclick="showLesson(18)" id="btn-lesson-18">19. Templates</button>
+    <button class="lesson-btn" onclick="showLesson(19)" id="btn-lesson-19">20. Lambda Functions</button>
+    <button class="lesson-btn" onclick="showLesson(20)" id="btn-lesson-20">21. Structs vs Classes</button>
+    <button class="lesson-btn" onclick="showLesson(21)" id="btn-lesson-21">22. Access Modifiers</button>
+    <button class="lesson-btn" onclick="showLesson(22)" id="btn-lesson-22">23. Static Variables</button>
+    <button class="lesson-btn" onclick="showLesson(23)" id="btn-lesson-23">24. Const Correctness</button>
+    <button class="lesson-btn" onclick="showLesson(24)" id="btn-lesson-24">25. Preprocessor</button>
+    <button class="lesson-btn" onclick="showLesson(25)" id="btn-lesson-25">26. Namespaces</button>
+    <button class="lesson-btn" onclick="showLesson(26)" id="btn-lesson-26">27. Pointers vs References</button>
+    <button class="lesson-btn" onclick="showLesson(27)" id="btn-lesson-27">28. Recursion</button>
+    <button class="lesson-btn" onclick="showLesson(28)" id="btn-lesson-28">29. Sorting & Searching</button>
+    <button class="lesson-btn" onclick="showLesson(29)" id="btn-lesson-29">30. Enums</button>
+    <button class="lesson-btn" onclick="showLesson(30)" id="btn-lesson-30">31. Keywords Reference</button>
+  </div>
+
+  <div class="main-content">
+    <div class="lesson-content active" id="lesson-0">
+      <h1 id="h1-0">Introduction to C++</h1>
+      <div id="content-0" class="english-text">
+        <p>C++ is a powerful general-purpose programming language. It is used to develop operating systems, browsers, games, and so on. Here are your first C++ programs:</p>
+        <h3>Example 1: Hello World</h3>
+      </div>
+      <div class="code-header">
+        <span>main.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="keyword">int</span> main() {
+    cout &lt;&lt; <span class="string">"Hello, World!"</span>;
+    <span class="keyword">return</span> 0;
+}</code></pre>
+      <h3>Example 2: Printing Multiple Lines</h3>
+      <div class="code-header">
+        <span>multi.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="keyword">int</span> main() {
+    cout &lt;&lt; <span class="string">"Welcome to C++!\n"</span>;
+    cout &lt;&lt; <span class="string">"This is my first program."</span>;
+    <span class="keyword">return</span> 0;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-1">
+      <h1 id="h1-1">Variables & Data Types</h1>
+      <div id="content-1" class="english-text">
+        <p>Variables are containers for storing data values.</p>
+        <h3>Example 1: Basic Data Types</h3>
+      </div>
+      <div class="code-header">
+        <span>data_types.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> myNum = 5;
+<span class="keyword">float</span> myFloatNum = 5.99;
+<span class="keyword">char</span> myLetter = <span class="string">'D'</span>;
+<span class="keyword">bool</span> myBoolean = <span class="keyword">true</span>;</code></pre>
+      <h3>Example 2: Taking User Input</h3>
+      <div class="code-header">
+        <span>input.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">int</span> age;
+    cout &lt;&lt; <span class="string">"Enter your age: "</span>;
+    cin &gt;&gt; age;
+    cout &lt;&lt; <span class="string">"You are "</span> &lt;&lt; age &lt;&lt; <span class="string">" years old."</span>;
+    <span class="keyword">return</span> 0;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-2">
+      <h1 id="h1-2">Operators</h1>
+      <div id="content-2" class="english-text">
+        <p>Operators are used to perform operations on variables and values.</p>
+        <h3>Example 1: Mathematical Operators</h3>
+      </div>
+      <div class="code-header">
+        <span>math_ops.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> x = 10;
+<span class="keyword">int</span> y = 3;
+
+cout &lt;&lt; x + y; <span class="comment">// 13</span>
+cout &lt;&lt; x - y; <span class="comment">// 7</span>
+cout &lt;&lt; x * y; <span class="comment">// 30</span>
+cout &lt;&lt; x / y; <span class="comment">// 3</span>
+cout &lt;&lt; x % y; <span class="comment">// 1</span></code></pre>
+      <h3>Example 2: Comparison Operators</h3>
+      <div class="code-header">
+        <span>comparison.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> a = 5;
+<span class="keyword">int</span> b = 10;
+
+cout &lt;&lt; (a &gt; b);  <span class="comment">// 0 (False)</span>
+cout &lt;&lt; (a &lt; b);  <span class="comment">// 1 (True)</span>
+cout &lt;&lt; (a == b); <span class="comment">// 0 (False)</span>
+cout &lt;&lt; (a != b); <span class="comment">// 1 (True)</span></code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-3">
+      <h1 id="h1-3">Control Flow (If/Else)</h1>
+      <div id="content-3" class="english-text">
+        <p>Use the if statement to specify a block of C++ code to be executed if a condition is true.</p>
+        <h3>Example 1: Basic If/Else</h3>
+      </div>
+      <div class="code-header">
+        <span>if_else.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> time = 20;
+
+<span class="keyword">if</span> (time &lt; 18) {
+    cout &lt;&lt; <span class="string">"Good day."</span>;
+} <span class="keyword">else</span> {
+    cout &lt;&lt; <span class="string">"Good evening."</span>;
+}</code></pre>
+      <h3>Example 2: Else If (Multiple Conditions)</h3>
+      <div class="code-header">
+        <span>else_if.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> score = 85;
+
+<span class="keyword">if</span> (score &gt;= 90) {
+    cout &lt;&lt; <span class="string">"Grade: A"</span>;
+} <span class="keyword">else if</span> (score &gt;= 80) {
+    cout &lt;&lt; <span class="string">"Grade: B"</span>;
+} <span class="keyword">else</span> {
+    cout &lt;&lt; <span class="string">"Grade: C"</span>;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-4">
+      <h1 id="h1-4">Loops</h1>
+      <div id="content-4" class="english-text">
+        <p>Loops can execute a block of code as long as a specified condition is reached.</p>
+        <h3>Example 1: For Loop</h3>
+      </div>
+      <div class="code-header">
+        <span>for_loop.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">for</span> (<span class="keyword">int</span> i = 1; i &lt;= 5; i++) {
+    cout &lt;&lt; <span class="string">"Count: "</span> &lt;&lt; i &lt;&lt; <span class="string">"\n"</span>;
+}</code></pre>
+      <h3>Example 2: While Loop</h3>
+      <div class="code-header">
+        <span>while_loop.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> i = 1;
+<span class="keyword">while</span> (i &lt;= 5) {
+    cout &lt;&lt; <span class="string">"Count: "</span> &lt;&lt; i &lt;&lt; <span class="string">"\n"</span>;
+    i++;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-5">
+      <h1 id="h1-5">Functions</h1>
+      <div id="content-5" class="english-text">
+        <p>A function is a block of code which only runs when it is called.</p>
+        <h3>Example 1: Simple Function</h3>
+      </div>
+      <div class="code-header">
+        <span>functions.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">void</span> greet() {
+    cout &lt;&lt; <span class="string">"Hello from the function!"</span>;
+}
+
+<span class="keyword">int</span> main() {
+    greet();
+    <span class="keyword">return</span> 0;
+}</code></pre>
+      <h3>Example 2: Function with Parameters</h3>
+      <div class="code-header">
+        <span>params.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> add(<span class="keyword">int</span> a, <span class="keyword">int</span> b) {
+    <span class="keyword">return</span> a + b;
+}
+
+<span class="keyword">int</span> main() {
+    cout &lt;&lt; add(5, 10); <span class="comment">// Outputs 15</span>
+    <span class="keyword">return</span> 0;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-6">
+      <h1 id="h1-6">Arrays</h1>
+      <div id="content-6" class="english-text">
+        <p>Arrays are used to store multiple values in a single variable.</p>
+        <h3>Example 1: Basic Array</h3>
+      </div>
+      <div class="code-header">
+        <span>arrays.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">string</span> cars[] = {<span class="string">"Volvo"</span>, <span class="string">"BMW"</span>, <span class="string">"Ford"</span>};
+cout &lt;&lt; cars[0]; <span class="comment">// Outputs Volvo</span></code></pre>
+      <h3>Example 2: Looping Through an Array</h3>
+      <div class="code-header">
+        <span>loop_array.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> numbers[] = {10, 20, 30, 40, 50};
+
+<span class="keyword">for</span> (<span class="keyword">int</span> i = 0; i &lt; 5; i++) {
+    cout &lt;&lt; numbers[i] &lt;&lt; <span class="string">" "</span>;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-7">
+      <h1 id="h1-7">Pointers</h1>
+      <div id="content-7" class="english-text">
+        <p>A pointer is a variable that stores the memory address of another variable as its value.</p>
+        <h3>Example 1: Pointer Address</h3>
+      </div>
+      <div class="code-header">
+        <span>pointers.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">string</span> food = <span class="string">"Pizza"</span>;
+<span class="keyword">string</span>* ptr = &amp;food;
+
+cout &lt;&lt; food &lt;&lt; <span class="string">"\n"</span>;  <span class="comment">// Pizza</span>
+cout &lt;&lt; &amp;food &lt;&lt; <span class="string">"\n"</span>; <span class="comment">// Address</span>
+cout &lt;&lt; ptr &lt;&lt; <span class="string">"\n"</span>;  <span class="comment">// Address</span></code></pre>
+      <h3>Example 2: Dereferencing</h3>
+      <div class="code-header">
+        <span>dereference.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> value = 100;
+<span class="keyword">int</span>* p = &amp;value;
+
+cout &lt;&lt; *p; <span class="comment">// Outputs 100</span>
+*p = 200;
+cout &lt;&lt; value; <span class="comment">// Outputs 200</span></code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-8">
+      <h1 id="h1-8">Strings</h1>
+      <div id="content-8" class="english-text">
+        <p>Strings are used for storing text.</p>
+        <h3>Example 1: String Concatenation</h3>
+      </div>
+      <div class="code-header">
+        <span>strings1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">string</span> firstName = <span class="string">"Abdulla"</span>;
+<span class="keyword">string</span> lastName = <span class="string">"Ahmed"</span>;
+<span class="keyword">string</span> fullName = firstName + <span class="string">" "</span> + lastName;
+cout &lt;&lt; fullName; <span class="comment">// Abdulla Ahmed</span></code></pre>
+      <h3>Example 2: String Length</h3>
+      <div class="code-header">
+        <span>strings2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">string</span> text = <span class="string">"Hello"</span>;
+cout &lt;&lt; text.length(); <span class="comment">// Outputs 5</span></code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-9">
+      <h1 id="h1-9">Structs</h1>
+      <div id="content-9" class="english-text">
+        <p>Structures are a way to group several related variables into one place.</p>
+        <h3>Example 1: Basic Struct</h3>
+      </div>
+      <div class="code-header">
+        <span>struct1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">struct</span> Car {
+    <span class="keyword">string</span> brand;
+    <span class="keyword">string</span> model;
+    <span class="keyword">int</span> year;
+};
+
+<span class="keyword">int</span> main() {
+    Car myCar;
+    myCar.brand = <span class="string">"BMW"</span>;
+    myCar.model = <span class="string">"X5"</span>;
+    myCar.year = 1999;
+    cout &lt;&lt; myCar.brand;
+}</code></pre>
+      <h3>Example 2: Array of Structs</h3>
+      <div class="code-header">
+        <span>struct2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code>Car cars[2] = {
+    {<span class="string">"BMW"</span>, <span class="string">"X5"</span>, 1999},
+    {<span class="string">"Ford"</span>, <span class="string">"Mustang"</span>, 1969}
+};
+
+cout &lt;&lt; cars[0].brand; <span class="comment">// BMW</span>
+cout &lt;&lt; cars[1].model; <span class="comment">// Mustang</span></code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-10">
+      <h1 id="h1-10">Classes & Objects</h1>
+      <div id="content-10" class="english-text">
+        <p>Classes are the core of Object-Oriented Programming (OOP).</p>
+        <h3>Example 1: Basic Class</h3>
+      </div>
+      <div class="code-header">
+        <span>class1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Animal {
+    <span class="keyword">public</span>:
+        <span class="keyword">string</span> name;
+        <span class="keyword">void</span> speak() {
+            cout &lt;&lt; name &lt;&lt; <span class="string">" makes a sound."</span>;
+        }
+};
+
+<span class="keyword">int</span> main() {
+    Animal dog;
+    dog.name = <span class="string">"Dog"</span>;
+    dog.speak();
+}</code></pre>
+      <h3>Example 2: Constructor</h3>
+      <div class="code-header">
+        <span>class2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Person {
+    <span class="keyword">public</span>:
+        <span class="keyword">string</span> name;
+        Person(<span class="keyword">string</span> n) {
+            name = n;
+        }
+};
+
+<span class="keyword">int</span> main() {
+    Person p(<span class="string">"Abdulla"</span>);
+    cout &lt;&lt; p.name; <span class="comment">// Abdulla</span>
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-11">
+      <h1 id="h1-11">File I/O</h1>
+      <div id="content-11" class="english-text">
+        <p>The `fstream` library allows us to work with files.</p>
+        <h3>Example 1: Writing to a File</h3>
+      </div>
+      <div class="code-header">
+        <span>write_file.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">#include</span> <span class="string">&lt;fstream&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="keyword">int</span> main() {
+    ofstream file(<span class="string">"test.txt"</span>);
+    file &lt;&lt; <span class="string">"Hello File!"</span>;
+    file.close();
+}</code></pre>
+      <h3>Example 2: Reading from a File</h3>
+      <div class="code-header">
+        <span>read_file.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">#include</span> <span class="string">&lt;fstream&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">string</span> text;
+    ifstream file(<span class="string">"test.txt"</span>);
+    <span class="keyword">while</span> (getline(file, text)) {
+        cout &lt;&lt; text;
+    }
+    file.close();
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-12">
+      <h1 id="h1-12">Exception Handling</h1>
+      <div id="content-12" class="english-text">
+        <p>Exceptions allow you to handle errors gracefully using `try`, `throw`, and `catch` blocks.</p>
+        <h3>Example 1: Basic Try/Catch</h3>
+      </div>
+      <div class="code-header">
+        <span>exception1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> age = 15;
+<span class="keyword">try</span> {
+    <span class="keyword">if</span> (age &gt;= 18) {
+        cout &lt;&lt; <span class="string">"Access granted."</span>;
+    } <span class="keyword">else</span> {
+        <span class="keyword">throw</span> (age);
+    }
+}
+<span class="keyword">catch</span> (<span class="keyword">int</span> myAge) {
+    cout &lt;&lt; <span class="string">"Access denied. Age is: "</span> &lt;&lt; myAge;
+}</code></pre>
+      <h3>Example 2: Division by Zero</h3>
+      <div class="code-header">
+        <span>exception2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> a = 10;
+<span class="keyword">int</span> b = 0;
+<span class="keyword">try</span> {
+    <span class="keyword">if</span> (b == 0) {
+        <span class="keyword">throw</span> <span class="string">"Division by zero error!"</span>;
+    }
+    cout &lt;&lt; a / b;
+}
+<span class="keyword">catch</span> (<span class="keyword">const char</span>* msg) {
+    cout &lt;&lt; msg;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-13">
+      <h1 id="h1-13">References</h1>
+      <div id="content-13" class="english-text">
+        <p>A reference variable is an alias, that is, another name for an already existing variable.</p>
+        <h3>Example 1: Basic Reference</h3>
+      </div>
+      <div class="code-header">
+        <span>ref1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">string</span> food = <span class="string">"Pizza"</span>;
+<span class="keyword">string</span>&amp; meal = food;
+
+cout &lt;&lt; food &lt;&lt; <span class="string">"\n"</span>; <span class="comment">// Pizza</span>
+cout &lt;&lt; meal &lt;&lt; <span class="string">"\n"</span>; <span class="comment">// Pizza</span>
+meal = <span class="string">"Burger"</span>;
+cout &lt;&lt; food; <span class="comment">// Burger</span></code></pre>
+      <h3>Example 2: Pass by Reference</h3>
+      <div class="code-header">
+        <span>ref2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">void</span> addFive(<span class="keyword">int</span>&amp; num) {
+    num += 5;
+}
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">int</span> x = 10;
+    addFive(x);
+    cout &lt;&lt; x; <span class="comment">// Outputs 15</span>
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-14">
+      <h1 id="h1-14">Dynamic Memory</h1>
+      <div id="content-14" class="english-text">
+        <p>Dynamic memory allocation allows you to allocate memory at runtime using `new` and `delete`.</p>
+        <h3>Example 1: Allocating and Freeing</h3>
+      </div>
+      <div class="code-header">
+        <span>dynamic1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span>* ptr = <span class="keyword">new int</span>(25);
+cout &lt;&lt; *ptr; <span class="comment">// Outputs 25</span>
+<span class="keyword">delete</span> ptr; <span class="comment">// Free memory</span></code></pre>
+      <h3>Example 2: Allocating an Array</h3>
+      <div class="code-header">
+        <span>dynamic2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span>* arr = <span class="keyword">new int</span>[5];
+<span class="keyword">for</span> (<span class="keyword">int</span> i = 0; i &lt; 5; i++) {
+    arr[i] = i * 10;
+}
+cout &lt;&lt; arr[3]; <span class="comment">// Outputs 30</span>
+<span class="keyword">delete</span>[] arr;</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-15">
+      <h1 id="h1-15">Vectors</h1>
+      <div id="content-15" class="english-text">
+        <p>Vectors are dynamic arrays that can automatically resize themselves.</p>
+        <h3>Example 1: Basic Vector Usage</h3>
+      </div>
+      <div class="code-header">
+        <span>vector1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">#include</span> <span class="string">&lt;vector&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="keyword">int</span> main() {
+    vector&lt;<span class="keyword">int</span>&gt; nums = {10, 20, 30};
+    nums.push_back(40);
+    cout &lt;&lt; nums[3]; <span class="comment">// Outputs 40</span>
+}</code></pre>
+      <h3>Example 2: Vector Size</h3>
+      <div class="code-header">
+        <span>vector2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code>vector&lt;<span class="keyword">string</span>&gt; names = {<span class="string">"Ali"</span>, <span class="string">"Ahmed"</span>, <span class="string">"Sara"</span>};
+cout &lt;&lt; names.size(); <span class="comment">// Outputs 3</span></code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-16">
+      <h1 id="h1-16">Inheritance</h1>
+      <div id="content-16" class="english-text">
+        <p>Inheritance allows a class to inherit attributes and methods from another class.</p>
+        <h3>Example 1: Basic Inheritance</h3>
+      </div>
+      <div class="code-header">
+        <span>inherit1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Animal {
+    <span class="keyword">public</span>:
+        <span class="keyword">void</span> eat() {
+            cout &lt;&lt; <span class="string">"Eating..."</span>;
+        }
+};
+
+<span class="keyword">class</span> Dog : <span class="keyword">public</span> Animal {
+    <span class="keyword">public</span>:
+        <span class="keyword">void</span> bark() {
+            cout &lt;&lt; <span class="string">"Barking..."</span>;
+        }
+};
+
+<span class="keyword">int</span> main() {
+    Dog d;
+    d.eat();
+    d.bark();
+}</code></pre>
+      <h3>Example 2: Constructor Inheritance</h3>
+      <div class="code-header">
+        <span>inherit2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Vehicle {
+    <span class="keyword">public</span>:
+        <span class="keyword">string</span> brand = <span class="string">"BMW"</span>;
+};
+
+<span class="keyword">class</span> Car : <span class="keyword">public</span> Vehicle {
+    <span class="keyword">public</span>:
+        <span class="keyword">string</span> model = <span class="string">"X5"</span>;
+};
+
+<span class="keyword">int</span> main() {
+    Car c;
+    cout &lt;&lt; c.brand &lt;&lt; <span class="string">" "</span> &lt;&lt; c.model;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-17">
+      <h1 id="h1-17">Polymorphism</h1>
+      <div id="content-17" class="english-text">
+        <p>Polymorphism means "many forms", and it allows us to perform a single action in different ways.</p>
+        <h3>Example 1: Function Overloading</h3>
+      </div>
+      <div class="code-header">
+        <span>poly1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Print {
+    <span class="keyword">public</span>:
+        <span class="keyword">void</span> show(<span class="keyword">int</span> x) { cout &lt;&lt; <span class="string">"Int: "</span> &lt;&lt; x; }
+        <span class="keyword">void</span> show(<span class="keyword">string</span> x) { cout &lt;&lt; <span class="string">"String: "</span> &lt;&lt; x; }
+};
+
+<span class="keyword">int</span> main() {
+    Print p;
+    p.show(10);
+    p.show(<span class="string">"Hello"</span>);
+}</code></pre>
+      <h3>Example 2: Virtual Functions</h3>
+      <div class="code-header">
+        <span>poly2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Animal {
+    <span class="keyword">public</span>:
+        <span class="keyword">virtual void</span> sound() { cout &lt;&lt; <span class="string">"Animal sound"</span>; }
+};
+
+<span class="keyword">class</span> Dog : <span class="keyword">public</span> Animal {
+    <span class="keyword">public</span>:
+        <span class="keyword">void</span> sound() <span class="keyword">override</span> { cout &lt;&lt; <span class="string">"Bark"</span>; }
+};
+
+<span class="keyword">int</span> main() {
+    Dog d;
+    d.sound();
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-18">
+      <h1 id="h1-18">Templates</h1>
+      <div id="content-18" class="english-text">
+        <p>Templates allow you to write generic functions or classes that work with any data type.</p>
+        <h3>Example 1: Function Template</h3>
+      </div>
+      <div class="code-header">
+        <span>template1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;
+T add(T a, T b) {
+    <span class="keyword">return</span> a + b;
+}
+
+<span class="keyword">int</span> main() {
+    cout &lt;&lt; add(5, 10);       <span class="comment">// Int: 15</span>
+    cout &lt;&lt; add(2.5, 3.1);    <span class="comment">// Float: 5.6</span>
+}</code></pre>
+      <h3>Example 2: Class Template</h3>
+      <div class="code-header">
+        <span>template2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;
+<span class="keyword">class</span> Box {
+    <span class="keyword">public</span>:
+        T value;
+        Box(T v) { value = v; }
+};
+
+<span class="keyword">int</span> main() {
+    Box&lt;<span class="keyword">int</span>&gt; intBox(100);
+    Box&lt;<span class="keyword">string</span>&gt; strBox(<span class="string">"Hello"</span>);
+    cout &lt;&lt; intBox.value;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-19">
+      <h1 id="h1-19">Lambda Functions</h1>
+      <div id="content-19" class="english-text">
+        <p>Lambdas are anonymous functions that can be defined inline and used with algorithms.</p>
+        <h3>Example 1: Basic Lambda</h3>
+      </div>
+      <div class="code-header">
+        <span>lambda1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">auto</span> greet = []() {
+    cout &lt;&lt; <span class="string">"Hello from Lambda!"</span>;
+};
+greet();</code></pre>
+      <h3>Example 2: Lambda with Parameters</h3>
+      <div class="code-header">
+        <span>lambda2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">auto</span> add = [](<span class="keyword">int</span> a, <span class="keyword">int</span> b) {
+    <span class="keyword">return</span> a + b;
+};
+cout &lt;&lt; add(5, 7); <span class="comment">// Outputs 12</span></code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-20">
+      <h1 id="h1-20">Structs vs Classes</h1>
+      <div id="content-20" class="english-text">
+        <p>In C++, structs and classes are almost identical. The only difference is the default access modifier.</p>
+        <h3>Example 1: Struct (Public by default)</h3>
+      </div>
+      <div class="code-header">
+        <span>struct_vs_class1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">struct</span> Point {
+    <span class="keyword">int</span> x;
+    <span class="keyword">int</span> y;
+};
+
+<span class="keyword">int</span> main() {
+    Point p;
+    p.x = 10;
+    p.y = 20;
+}</code></pre>
+      <h3>Example 2: Class (Private by default)</h3>
+      <div class="code-header">
+        <span>struct_vs_class2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Point {
+    <span class="keyword">int</span> x;
+    <span class="keyword">int</span> y;
+};
+
+<span class="keyword">int</span> main() {
+    Point p;
+    p.x = 10;
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-21">
+      <h1 id="h1-21">Access Modifiers</h1>
+      <div id="content-21" class="english-text">
+        <p>Access modifiers define the visibility of class members: public, private, and protected.</p>
+        <h3>Example 1: Private and Public</h3>
+      </div>
+      <div class="code-header">
+        <span>access1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Employee {
+    <span class="keyword">private</span>:
+        <span class="keyword">int</span> salary = 5000;
+    <span class="keyword">public</span>:
+        <span class="keyword">string</span> name = <span class="string">"Ali"</span>;
+        <span class="keyword">int</span> getSalary() { <span class="keyword">return</span> salary; }
+};
+
+<span class="keyword">int</span> main() {
+    Employee e;
+    cout &lt;&lt; e.name;
+    cout &lt;&lt; e.getSalary();
+}</code></pre>
+      <h3>Example 2: Protected</h3>
+      <div class="code-header">
+        <span>access2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Base {
+    <span class="keyword">protected</span>:
+        <span class="keyword">int</span> id = 101;
+};
+
+<span class="keyword">class</span> Derived : <span class="keyword">public</span> Base {
+    <span class="keyword">public</span>:
+        <span class="keyword">void</span> show() { cout &lt;&lt; id; }
+};
+
+<span class="keyword">int</span> main() {
+    Derived d;
+    d.show();
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-22">
+      <h1 id="h1-22">Static Variables</h1>
+      <div id="content-22" class="english-text">
+        <p>Static variables are shared by all objects of a class, and only one copy exists.</p>
+        <h3>Example 1: Static Class Variable</h3>
+      </div>
+      <div class="code-header">
+        <span>static1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Counter {
+    <span class="keyword">public</span>:
+        <span class="keyword">static int</span> count;
+        Counter() { count++; }
+};
+
+<span class="keyword">int</span> Counter::count = 0;
+
+<span class="keyword">int</span> main() {
+    Counter a, b, c;
+    cout &lt;&lt; Counter::count;
+}</code></pre>
+      <h3>Example 2: Static Local Variable</h3>
+      <div class="code-header">
+        <span>static2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">void</span> increment() {
+    <span class="keyword">static int</span> x = 0;
+    x++;
+    cout &lt;&lt; x &lt;&lt; <span class="string">"\n"</span>;
+}
+
+<span class="keyword">int</span> main() {
+    increment();
+    increment();
+    increment();
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-23">
+      <h1 id="h1-23">Const Correctness</h1>
+      <div id="content-23" class="english-text">
+        <p>Using `const` ensures that variables or functions do not modify data.</p>
+        <h3>Example 1: Const Variable</h3>
+      </div>
+      <div class="code-header">
+        <span>const1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">const int</span> PI = 3.14159;
+cout &lt;&lt; PI;</code></pre>
+      <h3>Example 2: Const Method</h3>
+      <div class="code-header">
+        <span>const2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">class</span> Circle {
+    <span class="keyword">public</span>:
+        <span class="keyword">double</span> radius = 5;
+        <span class="keyword">double</span> getRadius() <span class="keyword">const</span> {
+            <span class="keyword">return</span> radius;
+        }
+};</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-24">
+      <h1 id="h1-24">Preprocessor Directives</h1>
+      <div id="content-24" class="english-text">
+        <p>Preprocessor directives are instructions to the compiler that start with `#`.</p>
+        <h3>Example 1: #define for Constants</h3>
+      </div>
+      <div class="code-header">
+        <span>define.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">#define</span> MAX 100
+<span class="keyword">#define</span> PI 3.14159
+
+<span class="keyword">using namespace</span> std;
+
+<span class="keyword">int</span> main() {
+    cout &lt;&lt; MAX;
+    cout &lt;&lt; PI;
+}</code></pre>
+      <h3>Example 2: Include Guards</h3>
+      <div class="code-header">
+        <span>header.h</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">#ifndef</span> HEADER_H
+<span class="keyword">#define</span> HEADER_H
+
+<span class="keyword">void</span> myFunction() {
+}
+
+<span class="keyword">#endif</span></code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-25">
+      <h1 id="h1-25">Namespaces</h1>
+      <div id="content-25" class="english-text">
+        <p>Namespaces provide a way to group named entities and avoid name collisions.</p>
+        <h3>Example 1: Custom Namespace</h3>
+      </div>
+      <div class="code-header">
+        <span>namespace1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">namespace</span> Math {
+    <span class="keyword">int</span> add(<span class="keyword">int</span> a, <span class="keyword">int</span> b) {
+        <span class="keyword">return</span> a + b;
+    }
+}
+
+<span class="keyword">int</span> main() {
+    cout &lt;&lt; Math::add(5, 3);
+}</code></pre>
+      <h3>Example 2: Nested Namespaces</h3>
+      <div class="code-header">
+        <span>namespace2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">namespace</span> Company {
+    <span class="keyword">namespace</span> Department {
+        <span class="keyword">void</span> show() {
+            cout &lt;&lt; <span class="string">"IT Department"</span>;
+        }
+    }
+}
+
+<span class="keyword">int</span> main() {
+    Company::Department::show();
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-26">
+      <h1 id="h1-26">Pointers vs References</h1>
+      <div id="content-26" class="english-text">
+        <p>Pointers and references both refer to other variables, but they differ in syntax and behavior.</p>
+        <h3>Example 1: Pointer (Can be null, can be reassigned)</h3>
+      </div>
+      <div class="code-header">
+        <span>ptr_vs_ref1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> a = 10;
+<span class="keyword">int</span> b = 20;
+<span class="keyword">int</span>* ptr = &amp;a;
+ptr = &amp;b;
+*ptr = 50;</code></pre>
+      <h3>Example 2: Reference (Cannot be null, cannot be reassigned)</h3>
+      <div class="code-header">
+        <span>ptr_vs_ref2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> a = 10;
+<span class="keyword">int</span> b = 20;
+<span class="keyword">int</span>&amp; ref = a;
+ref = b;</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-27">
+      <h1 id="h1-27">Recursion</h1>
+      <div id="content-27" class="english-text">
+        <p>Recursion is a technique where a function calls itself to solve smaller instances of a problem.</p>
+        <h3>Example 1: Factorial</h3>
+      </div>
+      <div class="code-header">
+        <span>factorial.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> factorial(<span class="keyword">int</span> n) {
+    <span class="keyword">if</span> (n &lt;= 1) <span class="keyword">return</span> 1;
+    <span class="keyword">return</span> n * factorial(n - 1);
+}
+
+<span class="keyword">int</span> main() {
+    cout &lt;&lt; factorial(5);
+}</code></pre>
+      <h3>Example 2: Fibonacci</h3>
+      <div class="code-header">
+        <span>fibonacci.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> fib(<span class="keyword">int</span> n) {
+    <span class="keyword">if</span> (n &lt;= 1) <span class="keyword">return</span> n;
+    <span class="keyword">return</span> fib(n - 1) + fib(n - 2);
+}
+
+<span class="keyword">int</span> main() {
+    cout &lt;&lt; fib(6);
+}</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-28">
+      <h1 id="h1-28">Sorting & Searching</h1>
+      <div id="content-28" class="english-text">
+        <p>Sorting arranges data in order, while searching finds a specific element.</p>
+        <h3>Example 1: Bubble Sort</h3>
+      </div>
+      <div class="code-header">
+        <span>bubble_sort.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> arr[] = {5, 2, 8, 1, 9};
+<span class="keyword">int</span> n = 5;
+
+<span class="keyword">for</span> (<span class="keyword">int</span> i = 0; i &lt; n-1; i++) {
+    <span class="keyword">for</span> (<span class="keyword">int</span> j = 0; j &lt; n-i-1; j++) {
+        <span class="keyword">if</span> (arr[j] &gt; arr[j+1]) {
+            swap(arr[j], arr[j+1]);
+        }
+    }
+}</code></pre>
+      <h3>Example 2: Linear Search</h3>
+      <div class="code-header">
+        <span>linear_search.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">int</span> arr[] = {10, 20, 30, 40, 50};
+<span class="keyword">int</span> target = 30;
+<span class="keyword">int</span> found = -1;
+
+<span class="keyword">for</span> (<span class="keyword">int</span> i = 0; i &lt; 5; i++) {
+    <span class="keyword">if</span> (arr[i] == target) {
+        found = i;
+        <span class="keyword">break</span>;
+    }
+}
+cout &lt;&lt; found;</code></pre>
+    </div>
+    <div class="lesson-content" id="lesson-29">
+      <h1 id="h1-29">Enums</h1>
+      <div id="content-29" class="english-text">
+        <p>Enums are a way to define a set of named integer constants.</p>
+        <h3>Example 1: Basic Enum</h3>
+      </div>
+      <div class="code-header">
+        <span>enum1.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">enum</span> Day { MON, TUE, WED, THU, FRI, SAT, SUN };
+
+<span class="keyword">int</span> main() {
+    Day today = WED;
+    cout &lt;&lt; today;
+}</code></pre>
+      <h3>Example 2: Enum with Custom Values</h3>
+      <div class="code-header">
+        <span>enum2.cpp</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code><span class="keyword">enum</span> Status { OK = 200, NOT_FOUND = 404, ERROR = 500 };
+
+<span class="keyword">int</span> main() {
+    Status s = NOT_FOUND;
+    cout &lt;&lt; s;
+}</code></pre>
+    </div>
+    
+    <div class="lesson-content" id="lesson-30">
+      <h1 id="h1-30">C++ Keywords Reference</h1>
+      <div id="content-30" class="english-text">
+        <p>Keywords are reserved words in C++ that have special meanings. You cannot use them as variable names. Here is a list of the most important C++ keywords:</p>
+      </div>
+      
+      <div class="keyword-grid">
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>int</h4><p class="english-desc">Used to declare integer variables (whole numbers).</p><p class="kurdish-desc" style="display:none;">بەکاردێت بۆ دیاریکردنی گۆڕاوی تەواو (ژمارە تەواوەکان).</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>float</h4><p class="english-desc">Used to declare floating-point variables (decimals).</p><p class="kurdish-desc" style="display:none;">بەکاردێت بۆ دیاریکردنی گۆڕاوی خاڵی سەروو (ژمارەشارییەکان).</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>double</h4><p class="english-desc">Used for double-precision floating-point numbers.</p><p class="kurdish-desc" style="display:none;">بەکاردێت بۆ ژمارەشارییەکانی وردی دوو هێندە.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>char</h4><p class="english-desc">Used to declare single characters.</p><p class="kurdish-desc" style="display:none;">بەکاردێت بۆ دیاریکردنی یەک پیت یان هێما.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>bool</h4><p class="english-desc">Used for boolean values (true or false).</p><p class="kurdish-desc" style="display:none;">بەکاردێت بۆ بەهای بولی (ڕاست یان هەڵە).</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>void</h4><p class="english-desc">Indicates that a function returns no value.</p><p class="kurdish-desc" style="display:none;">ئاماژەیە بۆ ئەوەی فەنکشن هیچ بەهایەک ناگەڕێنێتەوە.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>class</h4><p class="english-desc">Used to define a blueprint for creating objects.</p><p class="kurdish-desc" style="display:none;">بەکاردێت بۆ پێناسەکردنی پلانێک بۆ دروستکردنی ئۆبجێکتەکان.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>struct</h4><p class="english-desc">Used to group related variables (like a class but default is public).</p><p class="kurdish-desc" style="display:none;">بەکاردێت بۆ کۆکردنەوەی گۆڕاوە پەیوەندیدارەکان (وەک کلاس بەڵام بنەڕەتا publicە).</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>public</h4><p class="english-desc">Access modifier: members are accessible from outside the class.</p><p class="kurdish-desc" style="display:none;">گۆڕەری ئاکسێس: ئەندامەکان لە دەرەوەی کلاسەکە دەبینرێن.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>private</h4><p class="english-desc">Access modifier: members are hidden from outside the class.</p><p class="kurdish-desc" style="display:none;">گۆڕەری ئاکسێس: ئەندامەکان لە دەرەوەی کلاسەکە شاراوەن.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>protected</h4><p class="english-desc">Access modifier: accessible in the class and derived classes.</p><p class="kurdish-desc" style="display:none;">گۆڕەری ئاکسێس: لە کلاسەکە و کلاسە میراتگرەکاندا دەبینرێت.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>if</h4><p class="english-desc">Executes a block of code if a condition is true.</p><p class="kurdish-desc" style="display:none;">بلۆکێکی کۆد جێبەجێ دەکات ئەگەر مەرجێک ڕاست بێت.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>else</h4><p class="english-desc">Executes a block of code if the if condition is false.</p><p class="kurdish-desc" style="display:none;">بلۆکێکی کۆد جێبەجێ دەکات ئەگەر مەرجی if هەڵە بێت.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>for</h4><p class="english-desc">Creates a loop that runs a specific number of times.</p><p class="kurdish-desc" style="display:none;">خولێک دروست دەکات کە ژمارەیەکی دیاریکراو جار کار دەکات.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>while</h4><p class="english-desc">Creates a loop that runs as long as a condition is true.</p><p class="kurdish-desc" style="display:none;">خولێک دروست دەکات کە تا مەرجێک ڕاست بێت کار دەکات.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>return</h4><p class="english-desc">Exits a function and returns a value.</p><p class="kurdish-desc" style="display:none;">لە فەنکشن دەردەچێت و بەهایەک دەگەڕێنێتەوە.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>break</h4><p class="english-desc">Exits a loop or switch statement immediately.</p><p class="kurdish-desc" style="display:none;">یەکسەر لە خول یان ڕستەی switch دەردەچێت.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>continue</h4><p class="english-desc">Skips the current iteration of a loop.</p><p class="kurdish-desc" style="display:none;">لە خولی ئێستای خولەکە دەپەڕێتەوە.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>new</h4><p class="english-desc">Allocates memory dynamically.</p><p class="kurdish-desc" style="display:none;">بیرگە بە شێوەی داینامیکی تەرخان دەکات.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>delete</h4><p class="english-desc">Frees dynamically allocated memory.</p><p class="kurdish-desc" style="display:none;">بیرگەی تەرخانکراوی داینامیکی ئازاد دەکات.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>try</h4><p class="english-desc">Defines a block of code to test for errors.</p><p class="kurdish-desc" style="display:none;">بلۆکێکی کۆد دیاری دەکات بۆ تاقیکردنەوەی هەڵەکان.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>catch</h4><p class="english-desc">Handles an exception thrown by a try block.</p><p class="kurdish-desc" style="display:none;">مامەڵە لەگەڵ هەڵەیەک دەکات کە لە بلۆکی try هاویشتووە.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>throw</h4><p class="english-desc">Throws an exception when an error occurs.</p><p class="kurdish-desc" style="display:none;">هەڵەیەک هاویشتووە کاتێک هەڵەیەک ڕوودەدات.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>namespace</h4><p class="english-desc">Groups named entities to avoid naming conflicts.</p><p class="kurdish-desc" style="display:none;">ناوەکان کۆدەکاتەوە بۆ ڕێگریکردن لە تێکەڵبوونی ناوەکان.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>using</h4><p class="english-desc">Brings names from a namespace into the current scope.</p><p class="kurdish-desc" style="display:none;">ناوەکان لە نەیمسپەیسێکەوە دەهێنێتە ناو مەودای ئێستا.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>const</h4><p class="english-desc">Makes a variable read-only (cannot be changed).</p><p class="kurdish-desc" style="display:none;">گۆڕاوێک دەکات بە تەنها خوێندنەوە (ناتوانرێت بگۆڕدرێت).</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>static</h4><p class="english-desc">Gives a variable or function a lifetime beyond its scope.</p><p class="kurdish-desc" style="display:none;">تەمەنێک بە گۆڕاو یان فەنکشن دەدات کە لە مەوداکەی دەردەچێت.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>virtual</h4><p class="english-desc">Allows a derived class to override a base class method.</p><p class="kurdish-desc" style="display:none;">ڕێگە بە کلاسێکی میراتگر دەدات میتۆدێکی کلاسی بنەڕەت بەسەرپێ بکاتەوە.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>template</h4><p class="english-desc">Allows writing generic functions or classes.</p><p class="kurdish-desc" style="display:none;">ڕێگە بە نووسینی فەنکشن یان کلاسی گشتی دەدات.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>auto</h4><p class="english-desc">Automatically deduces the data type of a variable.</p><p class="kurdish-desc" style="display:none;">خۆکارانە جۆری داتای گۆڕاوێک دەدۆزێتەوە.</p></div>
+        <div class="keyword-card" style="--keyword-color: #f472b6;"><h4>enum</h4><p class="english-desc">Defines a set of named integer constants.</p><p class="kurdish-desc" style="display:none;">کۆمەڵەیەک لە ناوە جێگیرەکانی ژمارەیی پێناسە دەکات.</p></div>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    let isKurdish = false;
+    const translations = {
+      en: {
+        title: "C++ Course",
+        langBtn: "کوردی",
+        lessons: [
+          "1. Introduction", "2. Variables & Data Types", "3. Operators", 
+          "4. Control Flow", "5. Loops", "6. Functions", "7. Arrays", 
+          "8. Pointers", "9. Strings", "10. Structs", "11. Classes", 
+          "12. File I/O", "13. Exceptions", "14. References", 
+          "15. Dynamic Memory", "16. Vectors", "17. Inheritance", 
+          "18. Polymorphism", "19. Templates", "20. Lambda Functions",
+          "21. Structs vs Classes", "22. Access Modifiers", "23. Static Variables",
+          "24. Const Correctness", "25. Preprocessor", "26. Namespaces",
+          "27. Pointers vs References", "28. Recursion", "29. Sorting & Searching", "30. Enums",
+          "31. Keywords Reference"
+        ],
+        h1: [
+          "Introduction to C++", "Variables & Data Types", "Operators", 
+          "Control Flow (If/Else)", "Loops", "Functions", "Arrays", 
+          "Pointers", "Strings", "Structs", "Classes & Objects", 
+          "File I/O", "Exception Handling", "References", 
+          "Dynamic Memory", "Vectors", "Inheritance", 
+          "Polymorphism", "Templates", "Lambda Functions",
+          "Structs vs Classes", "Access Modifiers", "Static Variables",
+          "Const Correctness", "Preprocessor Directives", "Namespaces",
+          "Pointers vs References", "Recursion", "Sorting & Searching", "Enums",
+          "C++ Keywords Reference"
+        ],
+        p: [
+          "C++ is a powerful general-purpose programming language. It is used to develop operating systems, browsers, games, and so on. Here are your first C++ programs:",
+          "Variables are containers for storing data values.",
+          "Operators are used to perform operations on variables and values.",
+          "Use the if statement to specify a block of C++ code to be executed if a condition is true.",
+          "Loops can execute a block of code as long as a specified condition is reached.",
+          "A function is a block of code which only runs when it is called.",
+          "Arrays are used to store multiple values in a single variable.",
+          "A pointer is a variable that stores the memory address of another variable as its value.",
+          "Strings are used for storing text.",
+          "Structures are a way to group several related variables into one place.",
+          "Classes are the core of Object-Oriented Programming (OOP).",
+          "The `fstream` library allows us to work with files.",
+          "Exceptions allow you to handle errors gracefully using `try`, `throw`, and `catch` blocks.",
+          "A reference variable is an alias, that is, another name for an already existing variable.",
+          "Dynamic memory allocation allows you to allocate memory at runtime using `new` and `delete`.",
+          "Vectors are dynamic arrays that can automatically resize themselves.",
+          "Inheritance allows a class to inherit attributes and methods from another class.",
+          "Polymorphism means \"many forms\", and it allows us to perform a single action in different ways.",
+          "Templates allow you to write generic functions or classes that work with any data type.",
+          "Lambdas are anonymous functions that can be defined inline and used with algorithms.",
+          "In C++, structs and classes are almost identical. The only difference is the default access modifier.",
+          "Access modifiers define the visibility of class members: public, private, and protected.",
+          "Static variables are shared by all objects of a class, and only one copy exists.",
+          "Using `const` ensures that variables or functions do not modify data.",
+          "Preprocessor directives are instructions to the compiler that start with `#`.",
+          "Namespaces provide a way to group named entities and avoid name collisions.",
+          "Pointers and references both refer to other variables, but they differ in syntax and behavior.",
+          "Recursion is a technique where a function calls itself to solve smaller instances of a problem.",
+          "Sorting arranges data in order, while searching finds a specific element.",
+          "Enums are a way to define a set of named integer constants.",
+          "Keywords are reserved words in C++ that have special meanings. You cannot use them as variable names. Here is a list of the most important C++ keywords:"
+        ],
+        h3: [
+          ["Example 1: Hello World", "Example 2: Printing Multiple Lines"],
+          ["Example 1: Basic Data Types", "Example 2: Taking User Input"],
+          ["Example 1: Mathematical Operators", "Example 2: Comparison Operators"],
+          ["Example 1: Basic If/Else", "Example 2: Else If (Multiple Conditions)"],
+          ["Example 1: For Loop", "Example 2: While Loop"],
+          ["Example 1: Simple Function", "Example 2: Function with Parameters"],
+          ["Example 1: Basic Array", "Example 2: Looping Through an Array"],
+          ["Example 1: Pointer Address", "Example 2: Dereferencing"],
+          ["Example 1: String Concatenation", "Example 2: String Length"],
+          ["Example 1: Basic Struct", "Example 2: Array of Structs"],
+          ["Example 1: Basic Class", "Example 2: Constructor"],
+          ["Example 1: Writing to a File", "Example 2: Reading from a File"],
+          ["Example 1: Basic Try/Catch", "Example 2: Division by Zero"],
+          ["Example 1: Basic Reference", "Example 2: Pass by Reference"],
+          ["Example 1: Allocating and Freeing", "Example 2: Allocating an Array"],
+          ["Example 1: Basic Vector Usage", "Example 2: Vector Size"],
+          ["Example 1: Basic Inheritance", "Example 2: Constructor Inheritance"],
+          ["Example 1: Function Overloading", "Example 2: Virtual Functions"],
+          ["Example 1: Function Template", "Example 2: Class Template"],
+          ["Example 1: Basic Lambda", "Example 2: Lambda with Parameters"],
+          ["Example 1: Struct", "Example 2: Class"],
+          ["Example 1: Private and Public", "Example 2: Protected"],
+          ["Example 1: Static Class Variable", "Example 2: Static Local Variable"],
+          ["Example 1: Const Variable", "Example 2: Const Method"],
+          ["Example 1: #define", "Example 2: Include Guards"],
+          ["Example 1: Custom Namespace", "Example 2: Nested Namespaces"],
+          ["Example 1: Pointer", "Example 2: Reference"],
+          ["Example 1: Factorial", "Example 2: Fibonacci"],
+          ["Example 1: Bubble Sort", "Example 2: Linear Search"],
+          ["Example 1: Basic Enum", "Example 2: Custom Values"],
+          ["", ""]
+        ]
+      },
+      ku: {
+        title: "خولێ C++",
+        langBtn: "English",
+        lessons: [
+          "١. پێشەکی", "٢. گۆڕاوەکان و جۆرەکانی داتا", "٣. ئۆپەراتەرەکان", 
+          "٤. کۆنترۆڵی کار", "٥. خولەکان", "٦. فەنکشنەکان", 
+          "٧. ئارەیەکان", "٨. پۆینتەرەکان", "٩. سترینگەکان", "١٠. ساختارەکان", 
+          "١١. کلاسەکان", "١٢. فایلی I/O", "١٣. هەڵەکان",
+          "١٤. ڕیفەرەنسەکان", "١٥. بیرگەی داینامیکی", "١٦. ڤێکتەرەکان",
+          "١٧. میراتگری", "١٨. پۆلیمۆرفیزم", "١٩. تێمپلەیتەکان", "٢٠. فەنکشنی لامبدا",
+          "٢١. ساختار بەرامبەر کلاس", "٢٢. ئاکسێس مۆدیفایەرەکان", "٢٣. گۆڕاوی ستاتیک",
+          "٢٤. کۆنست", "٢٥. پرێپرۆسێسەر", "٢٦. نەیمسپەیسەکان",
+          "٢٧. پۆینتەر بەرامبەر ڕیفەرەنس", "٢٨. ڕیکێرشن", "٢٩. ڕێکخستن و گەڕان", "٣٠. ئینەمەکان",
+          "٣١. کیوۆردەکان"
+        ],
+        h1: [
+          "پێشەکی بۆ C++", "گۆڕاوەکان و جۆرەکانی داتا", "ئۆپەراتەرەکان", 
+          "کۆنترۆڵی کار (ئەگەر/ئەگەرنا)", "خولەکان", "فەنکشنەکان", 
+          "ئارەیەکان", "پۆینتەرەکان", "سترینگەکان", "ساختارەکان", 
+          "کلاسەکان و ئۆبجێکتەکان", "فایلی I/O", "چارەسەرکردنی هەڵە",
+          "ڕیفەرەنسەکان", "بیرگەی داینامیکی", "ڤێکتەرەکان",
+          "میراتگری", "پۆلیمۆرفیزم", "تێمپلەیتەکان", "فەنکشنی لامبدا",
+          "ساختار بەرامبەر کلاس", "ئاکسێس مۆدیفایەرەکان", "گۆڕاوی ستاتیک",
+          "کۆنست", "پرێپرۆسێسەر", "نەیمسپەیسەکان",
+          "پۆینتەر بەرامبەر ڕیفەرەنس", "ڕیکێرشن", "ڕێکخستن و گەڕان", "ئینەمەکان",
+          "سەرچاوەی کیوۆردەکانی C++"
+        ],
+        p: [
+          "C++ زمانێکی بەهێزی گشتییە بۆ پرۆگرامسازی. بەکاردێت بۆ دروستکردنی سیستەمی ئۆپەرێتینگ، وێبگەڕەکان، یارییەکان و زۆر شتی تر. ئەمە یەکەم پرۆگرامەکانی C++تە:",
+          "گۆڕاوەکان کۆنتەینەرن بۆ پاشەکەوتکردنی بەهاکانی داتا.",
+          "ئۆپەراتەرەکان بەکاردێن بۆ ئەنجامدانی ئۆپەراسیۆن لەسەر گۆڕاوەکان و بەهاکان.",
+          "ڕستەی if بەکاربهێنە بۆ دیاریکردنی بلۆکێکی کۆدی C++ کە جێبەجێ بکرێت ئەگەر مەرجێک ڕاست بێت.",
+          "خولەکان دەتوانن بلۆکێکی کۆد جێبەجێ بکەن تا ئەو کاتەی مەرجێکی دیاریکراو دەگات.",
+          "فەنکشن بلۆکێکی کۆدە کە تەنها کاتێک کار دەکات کە بانگ دەکرێت.",
+          "ئارەیەکان بەکاردێن بۆ پاشەکەوتکردنی چەندین بەها لە یەک گۆڕاودا.",
+          "پۆینتەر گۆڕاوێکە کە ناونیشانی بیرگەی گۆڕاوێکی تر وەک بەها پاشەکەوت دەکات.",
+          "سترینگەکان بەکاردێن بۆ پاشەکەوتکردنی دەق.",
+          "ساختارەکان ڕێگەیەکن بۆ کۆکردنەوەی چەند گۆڕاوێکی پەیوەندیدار لە یەک شوێندا.",
+          "کلاسەکان بنەمای پرۆگرامسازی ئۆبجێکت-ئۆرێنتیدن (OOP).",
+          "کتێبخانەی `fstream` ڕێگەمان پێدەدات کار لەگەڵ فایلەکان بکەین.",
+          "هەڵەکان ڕێگەت پێدەدەن بە شێوەیەکی جوان مامەڵە لەگەڵ هەڵەکان بکەیت بە بەکارهێنانی بلۆکەکانی `try`، `throw`، و `catch`.",
+          "گۆڕاوی ڕیفەرەنس نازناوێکە، واتە ناوێکی تر بۆ گۆڕاوێکی هەبوو.",
+          "تەرخانکردنی بیرگەی داینامیکی ڕێگەت پێدەدات بیرگە لە کاتی کارکردن تەرخان بکەیت بە بەکارهێنانی `new` و `delete`.",
+          "ڤێکتەرەکان ئارەی داینامیکین کە دەتوانن خۆیان گەورە و بچووک بکەنەوە.",
+          "میراتگری ڕێگە بە کلاسێک دەدات تایبەتمەندی و میتۆدەکان لە کلاسێکی تر بەمێرات بگرێت.",
+          "پۆلیمۆرفیزم واتە \"چەند شێوەیەک\"، و ڕێگەمان پێدەدات کردارێک بە شێوازە جیاوازەکان ئەنجام بدەین.",
+          "تێمپلەیتەکان ڕێگەت پێدەدەن فەنکشن یان کلاسی گشتی بنووسیت کە لەگەڵ هەر جۆرە داتایەک کار بکەن.",
+          "لامبدا فەنکشنێکی بێ ناوە کە دەتوانرێت ڕاستەوخۆ پێناسە بکرێت و لەگەڵ ئەلگۆریتمەکان بەکاربهێنرێت.",
+          "لە C++ دا، ساختار و کلاس زۆر نزیکن لە یەکتر. تەنها جیاوازی لە ئاکسێسی بنەڕەتیدایە.",
+          "ئاکسێس مۆدیفایەرەکان دیاری دەکەن کام بەش لە کلاسەکە دەبینرێت: public، private، و protected.",
+          "گۆڕاوە ستاتیکەکان لەلایەن هەموو ئۆبجێکتەکانی کلاسێکەوە هاوبەشن، و تەنها یەک کۆپییان هەیە.",
+          "بەکارهێنانی `const` دڵنیا دەبێتەوە کە گۆڕاوەکان یان فەنکشنەکان داتا ناگۆڕن.",
+          "پرێپرۆسێسەر ئاراستەکان ئەو ڕێنماییانەن بۆ کۆمپایلەر کە بە `#` دەست پێدەکەن.",
+          "نەیمسپەیسەکان ڕێگەیەک دەدەن بۆ کۆکردنەوەی ناوەکان و ڕێگریکردن لە تێکەڵبوونی ناوەکان.",
+          "پۆینتەر و ڕیفەرەنس هەردووکیان ئاماژە بە گۆڕاوەکانی تر دەکەن، بەڵام لە سینتاکس و ڕەفتاردا جیاوازن.",
+          "ڕیکێرشن تەکنیکێکە کە فەنکشنێک خۆی بانگ دەکات بۆ چارەسەرکردنی نموونەی بچووکتری کێشەیەک.",
+          "ڕێکخستن داتا بە ڕیز دەکات، لە کاتێکدا گەڕان بەدوای توخمێکی دیاریکراودا دەگەڕێت.",
+          "ئینەمەکان ڕێگەیەکن بۆ پێناسەکردنی کۆمەڵەیەک لە ناوە جێگیرەکانی ژمارەیی.",
+          "کیوۆردەکان وشەی پارێزراون لە C++ کە مانای تایبەتیان هەیە. ناتوانیت وەک ناوی گۆڕاو بەکاریان بهێنیت. ئەمە لیستی گرنگترین کیوۆردەکانی C++یە:"
+        ],
+        h3: [
+          ["نموونەی ١: هێلۆ وۆرلد", "نموونەی ٢: چاپکردنی چەند دێڕێک"],
+          ["نموونەی ١: جۆرە بنەڕەتییەکانی داتا", "نموونەی ٢: وەرگرتنی زانیاری لە بەکارهێنەر"],
+          ["نموونەی ١: ئۆپەراتەرە بیرکارییەکان", "نموونەی ٢: ئۆپەراتەرەکانی بەراوردکردن"],
+          ["نموونەی ١: ئەگەر/ئەگەرنای بنەڕەتی", "نموونەی ٢: ئەگەرنای تر (چەند مەرجێک)"],
+          ["نموونەی ١: خولی For", "نموونەی ٢: خولی While"],
+          ["نموونەی ١: فەنکشنی سادە", "نموونەی ٢: فەنکشن لەگەڵ پارامەتەر"],
+          ["نموونەی ١: ئارەی بنەڕەتی", "نموونەی ٢: خول لە ناو ئارەیدا"],
+          ["نموونەی ١: ناونیشانی پۆینتەر", "نموونەی ٢: دێرێفێرێنسکردن"],
+          ["نموونەی ١: پەیوەندیکردنی سترینگ", "نموونەی ٢: درێژی سترینگ"],
+          ["نموونەی ١: ساختاری بنەڕەتی", "نموونەی ٢: ئارەی ساختارەکان"],
+          ["نموونەی ١: کلاسی بنەڕەتی", "نموونەی ٢: کۆنسترەکتەر"],
+          ["نموونەی ١: نووسین بۆ فایل", "نموونەی ٢: خوێندنەوە لە فایل"],
+          ["نموونەی ١: Try/Catch ی بنەڕەتی", "نموونەی ٢: دابەشکردن بە سفر"],
+          ["نموونەی ١: ڕیفەرەنسی بنەڕەتی", "نموونەی ٢: پاس بای ڕیفەرەنس"],
+          ["نموونەی ١: تەرخانکردن و ئازادکردن", "نموونەی ٢: تەرخانکردنی ئارەی"],
+          ["نموونەی ١: بەکارهێنانی ڤێکتەری بنەڕەتی", "نموونەی ٢: قەبارەی ڤێکتەر"],
+          ["نموونەی ١: میراتگری بنەڕەتی", "نموونەی ٢: میراتگری کۆنسترەکتەر"],
+          ["نموونەی ١: ئۆڤەرلۆدینی فەنکشن", "نموونەی ٢: فەنکشنی ڤێرچواڵ"],
+          ["نموونەی ١: تێمپلەیتی فەنکشن", "نموونەی ٢: تێمپلەیتی کلاس"],
+          ["نموونەی ١: لامبدای بنەڕەتی", "نموونەی ٢: لامبدا لەگەڵ پارامەتەر"],
+          ["نموونەی ١: ساختار", "نموونەی ٢: کلاس"],
+          ["نموونەی ١: پرایڤەیت و پەبلیک", "نموونەی ٢: پرۆتێکتید"],
+          ["نموونەی ١: گۆڕاوی ستاتیکی کلاس", "نموونەی ٢: گۆڕاوی ستاتیکی ناوخۆیی"],
+          ["نموونەی ١: گۆڕاوی کۆنست", "نموونەی ٢: میتۆدی کۆنست"],
+          ["نموونەی ١: #define", "نموونەی ٢: ئینکلود گارد"],
+          ["نموونەی ١: نەیمسپەیسێکی تایبەت", "نموونەی ٢: نەیمسپەیسە تێکەڵەکان"],
+          ["نموونەی ١: پۆینتەر", "نموونەی ٢: ڕیفەرەنس"],
+          ["نموونەی ١: فاکتەریال", "نموونەی ٢: فیبۆناچی"],
+          ["نموونەی ١: بەبل سۆرت", "نموونەی ٢: لینێر سێرچ"],
+          ["نموونەی ١: ئینەمی بنەڕەتی", "نموونەی ٢: بەها تایبەتەکان"],
+          ["", ""]
+        ]
+      }
+    };
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('closed');
+    }
+    function toggleLanguage() {
+      isKurdish = !isKurdish;
+      const lang = isKurdish ? 'ku' : 'en';
+      document.getElementById('course-title').innerText = translations[lang].title;
+      document.getElementById('lang-btn').innerText = translations[lang].langBtn;
+      
+      for (let i = 0; i < 31; i++) {
+        document.getElementById('btn-lesson-' + i).innerText = translations[lang].lessons[i];
+        document.getElementById('h1-' + i).innerText = translations[lang].h1[i];
+        const contentDiv = document.getElementById('content-' + i);
+        const h3Elements = contentDiv.querySelectorAll('h3');
+        
+        if (h3Elements.length > 0 && i !== 30) {
+          contentDiv.innerHTML = `<p>${translations[lang].p[i]}</p>
+            <h3>${translations[lang].h3[i][0]}</h3>`;
+          const codeBlocks = document.getElementById('lesson-' + i).querySelectorAll('.code-header');
+          if (codeBlocks.length > 1) {
+            const secondCodeHeader = codeBlocks[1];
+            const h3Second = document.createElement('h3');
+            h3Second.innerText = translations[lang].h3[i][1];
+            secondCodeHeader.parentElement.insertBefore(h3Second, secondCodeHeader);
+          }
+        } else {
+          contentDiv.innerHTML = `<p>${translations[lang].p[i]}</p>`;
+        }
+        
+        if (isKurdish) {
+          contentDiv.classList.add('kurdish-text');
+          document.getElementById('h1-' + i).style.textAlign = 'right';
+        } else {
+          contentDiv.classList.remove('kurdish-text');
+          document.getElementById('h1-' + i).style.textAlign = 'left';
+        }
+      }
+
+      const keywordCards = document.querySelectorAll('.keyword-card');
+      keywordCards.forEach(card => {
+        const engDesc = card.querySelector('.english-desc');
+        const kurDesc = card.querySelector('.kurdish-desc');
+        if (isKurdish) {
+          engDesc.style.display = 'none';
+          kurDesc.style.display = 'block';
+          kurDesc.classList.add('kurdish-text');
+        } else {
+          engDesc.style.display = 'block';
+          kurDesc.style.display = 'none';
+        }
+      });
+    }
+    function showLesson(index) {
+      const contents = document.querySelectorAll('.lesson-content');
+      contents.forEach(content => content.classList.remove('active'));
+      const buttons = document.querySelectorAll('.lesson-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      document.getElementById('lesson-' + index).classList.add('active');
+      buttons[index].classList.add('active');
+      if (window.innerWidth <= 768) {
+        document.getElementById('sidebar').classList.add('closed');
+      }
+    }
+    function copyCode(btn) {
+      const pre = btn.parentElement.nextElementSibling;
+      const code = pre.querySelector('code').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.innerText = "Copied!";
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = "Copy";
+          btn.classList.remove('copied');
+        }, 2000);
+      }).catch(err => {
+        console.error('Failed to copy: ', err);
+      });
+    }
+  </script>
+</body>
+</html>
