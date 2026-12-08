@@ -4,7 +4,7 @@ A comprehensive, interactive web-based course to learn C++ programming from scra
 
 ## Live Course
 You can access the full course here:
- **[Start Learning C++](https://abdullayt10.github.io/learn-cpp-course/)**
+ **[Start Learning C++](https://abdullayt10.github.io/learn-cpp.github.io/)**
 
 ## Features
 - 30+ detailed lessons (Basics to Advanced).
